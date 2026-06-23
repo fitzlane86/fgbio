@@ -38,6 +38,8 @@ package com.fulcrumgenomics.umi
   *   per-read-depth        aD  bD  cD
   *   per-read-min-depth    aM  bM  cM
   *   per-read-error-rate   aE  bE  cE
+  *   per-read-template-ct  --  --  cT
+  *   per-read-record-ct    --  --  cR
   *   per-base-depth        ad  bd  cd
   *   per-base-error-count  ae  be  ce
   *   per-base-bases        ac  bc  bases
@@ -97,6 +99,10 @@ object ConsensusTags {
     val MinRawReadCount = "cM" // consensus Min-depth
     /** The number of bases in the raw reads that contributed to the consensus but disagreed with the consensus call. */
     val RawReadErrorRate   = "cE" // consensus Error rate
+    /** The number of raw templates in the input family before consensus-family selection. */
+    val RawTemplateCount   = "cT" // consensus raw Template count
+    /** The number of raw SAM records in the input family before consensus-family selection. */
+    val RawRecordCount     = "cR" // consensus raw Record count
 
     // Duplex versions of the above tags for the two single strand consensus reads
     val AbRawReadCount     = "aD"
@@ -112,6 +118,8 @@ object ConsensusTags {
       RawReadCount,
       MinRawReadCount,
       RawReadErrorRate,
+      RawTemplateCount,
+      RawRecordCount,
       AbRawReadCount,
       BaRawReadCount,
       AbMinRawReadCount,

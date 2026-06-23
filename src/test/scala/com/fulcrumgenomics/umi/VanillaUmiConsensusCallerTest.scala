@@ -764,6 +764,29 @@ class VanillaUmiConsensusCallerTest extends UnitSpec with OptionValues {
     consensus[String](ConsensusTags.UmiBases) shouldBe "TNT"
   }
 
+  it should "tag consensus records with pre-selection raw template and record counts" in {
+    val builder = new SamBuilder(readLength=10, baseQuality=30)
+
+    builder.addPair("READ1", start1=1, start2=100, cigar1="10M",    cigar2="10M", attrs=Map(DefaultTag -> "AAA"))
+    builder.addPair("READ2", start1=1, start2=100, cigar1="10M",    cigar2="10M", attrs=Map(DefaultTag -> "AAA"))
+    builder.addPair("READ3", start1=1, start2=100, cigar1="5M1D5M", cigar2="10M", attrs=Map(DefaultTag -> "AAA"))
+
+    val consensusCaller = cc(cco(minReads = 1, minInputBaseQuality = 2.toByte))
+    val consensuses = consensusCaller.consensusReadsFromSamRecords(builder.toSeq)
+
+    consensuses should have size 2
+    val r1 = consensuses.find(_.firstOfPair).value
+    val r2 = consensuses.find(_.secondOfPair).value
+
+    r1[Int](ConsensusTags.PerRead.RawTemplateCount) shouldBe 3
+    r1[Int](ConsensusTags.PerRead.RawRecordCount)   shouldBe 6
+    r1[Int](ConsensusTags.PerRead.RawReadCount)     shouldBe 2
+
+    r2[Int](ConsensusTags.PerRead.RawTemplateCount) shouldBe 3
+    r2[Int](ConsensusTags.PerRead.RawRecordCount)   shouldBe 6
+    r2[Int](ConsensusTags.PerRead.RawReadCount)     shouldBe 3
+  }
+
   it should "not double-count rejected reads when both ends of a pair fail consensus calling (issue #1135)" in {
     val len = 10
     val builder = new SamBuilder(readLength=len)

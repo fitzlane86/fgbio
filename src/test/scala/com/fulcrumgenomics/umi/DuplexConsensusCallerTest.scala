@@ -89,6 +89,35 @@ class DuplexConsensusCallerTest extends UnitSpec with OptionValues {
     r2.quals(0) > 30 shouldBe true
   }
 
+  it should "tag duplex consensus records with pre-selection raw template and record counts" in {
+    val builder = new SamBuilder(readLength=10, baseQuality=20)
+    builder.addPair(name="ab1", start1=100, start2=200, strand1=Plus,  strand2=Minus, cigar1="10M",    cigar2="10M", bases1="AAAAAAAAAA", bases2="CCCCCCCCCC", attrs=Map(MI -> "foo/A"))
+    builder.addPair(name="ab2", start1=100, start2=200, strand1=Plus,  strand2=Minus, cigar1="10M",    cigar2="10M", bases1="AAAAAAAAAA", bases2="CCCCCCCCCC", attrs=Map(MI -> "foo/A"))
+    builder.addPair(name="ab3", start1=100, start2=200, strand1=Plus,  strand2=Minus, cigar1="5M1D5M", cigar2="10M", bases1="AAAAAAAAAA", bases2="CCCCCCCCCC", attrs=Map(MI -> "foo/A"))
+    builder.addPair(name="ba1", start1=200, start2=100, strand1=Minus, strand2=Plus,  cigar1="10M",    cigar2="10M", bases1="CCCCCCCCCC", bases2="AAAAAAAAAA", attrs=Map(MI -> "foo/B"))
+    builder.addPair(name="ba2", start1=200, start2=100, strand1=Minus, strand2=Plus,  cigar1="10M",    cigar2="10M", bases1="CCCCCCCCCC", bases2="AAAAAAAAAA", attrs=Map(MI -> "foo/B"))
+
+    val recs = c.consensusReadsFromSamRecords(builder.toSeq)
+    recs should have size 2
+
+    val r1 = recs.find(_.firstOfPair).value
+    val r2 = recs.find(_.secondOfPair).value
+
+    { import ConsensusTags.PerRead._
+      r1[Int](RawTemplateCount) shouldBe 5
+      r1[Int](RawRecordCount)   shouldBe 10
+      r1[Int](RawReadCount)     shouldBe 4
+      r1[Int](AbRawReadCount)   shouldBe 2
+      r1[Int](BaRawReadCount)   shouldBe 2
+
+      r2[Int](RawTemplateCount) shouldBe 5
+      r2[Int](RawRecordCount)   shouldBe 10
+      r2[Int](RawReadCount)     shouldBe 5
+      r2[Int](AbRawReadCount)   shouldBe 3
+      r2[Int](BaRawReadCount)   shouldBe 2
+    }
+  }
+
   it should "create a simple double stranded consensus for a pair of A and a pair of B reads and preserve the cell barcode" in {
     val specialCellTag: String = SAMTag.CB.name
     val builder = new SamBuilder(readLength=10, baseQuality=20)

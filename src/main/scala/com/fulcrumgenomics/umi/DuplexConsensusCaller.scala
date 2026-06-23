@@ -208,6 +208,7 @@ class DuplexConsensusCaller(override val readNamePrefix: String,
       Nil
     }
     else {
+      val rawCounts = rawSourceCounts(pairs)
       // Group the reads by /A vs. /B and ensure that /A is the first group and /B the second
       val groups = pairs.groupBy(r => sourceMoleculeAndStrandId(r)).toSeq.sortBy { case (mi, _) => mi }.map(_._2)
 
@@ -217,7 +218,7 @@ class DuplexConsensusCaller(override val readNamePrefix: String,
       val y = groups.lift(1).getOrElse(Seq.empty)
 
       if (hasMinimumNumberOfReads(x, y)) {
-        val consensus = callDuplexConsensusRead(x, y)
+        val consensus = callDuplexConsensusRead(x, y).map(addRawSourceCounts(_, rawCounts))
         if (consensus.forall(duplexHasMinimumNumberOfReads)) {
           consensus
         } else {

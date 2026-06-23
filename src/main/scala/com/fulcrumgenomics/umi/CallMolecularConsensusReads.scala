@@ -91,6 +91,8 @@ import htsjdk.samtools.SAMTag
     |consensus depth      [cD] (int)  : the maximum depth of raw reads at any point in the consensus read
     |consensus min depth  [cM] (int)  : the minimum depth of raw reads at any point in the consensus read
     |consensus error rate [cE] (float): the fraction of bases in raw reads disagreeing with the final consensus calls
+    |raw template count   [cT] (int)  : the number of raw templates in the input family before consensus-family selection
+    |raw record count     [cR] (int)  : the number of raw SAM records in the input family before consensus-family selection
     |```
     |
     |And those that have a value per base:
@@ -102,6 +104,8 @@ import htsjdk.samtools.SAMTag
     |
     |The per base depths and errors are both capped at 32,767. In all cases no-calls (`N`s) and bases below the
     |`--min-input-base-quality` are not counted in tag value calculations.
+    |Raw template and record counts are computed before filtering to the most common alignment family and before
+    |downsampling with `--max-reads`; the template count is collapsed by read name.
     |
     |## Single-Cell / Cell Barcode Support
     |

@@ -112,6 +112,9 @@ object UmiConsensusCaller {
     require(bases.length == quals.length, "Bases and qualities are not the same length.")
   }
 
+  /** Stores raw input-family sizes before consensus-family selection. */
+  case class RawSourceCounts(templateCount: Int, recordCount: Int)
+
   /**
     * Attempts to construct a String that can be used as a prefix for consensus read names based
     * on the contents of the incoming SAMFileHeader.
@@ -222,6 +225,18 @@ trait UmiConsensusCaller[ConsensusRead <: SimpleRead] {
 
   protected def initializeRejectCounts(pred: RejectionReason => Boolean): Unit = {
     RejectionReason.values.filter(pred).foreach(this._filteredReads.count(_, 0))
+  }
+
+  /** Counts raw input templates and records before filtering down to a consensus-forming family. */
+  protected def rawSourceCounts(recs: Seq[SamRecord]): RawSourceCounts = {
+    RawSourceCounts(templateCount=recs.iterator.map(_.name).toSet.size, recordCount=recs.size)
+  }
+
+  /** Adds raw input-family count tags to a consensus record. */
+  protected def addRawSourceCounts(rec: SamRecord, counts: RawSourceCounts): SamRecord = {
+    rec(ConsensusTags.PerRead.RawTemplateCount) = counts.templateCount
+    rec(ConsensusTags.PerRead.RawRecordCount)   = counts.recordCount
+    rec
   }
 
   /** Records that the supplied records were rejected, and not used to build a consensus read. */
